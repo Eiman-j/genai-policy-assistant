@@ -654,6 +654,7 @@ write(P("evaluation", "06_evaluate_base_vs_lora.ipynb"), [
     summary = pd.DataFrame({s: summarise(g) for s, g in scores.groupby("system")})
     summary["Δ (LoRA − Base)"] = summary["LoRA RAG"] - summary["Base RAG"]
     summary.round(3).to_csv("evaluation/results_summary.csv"); scores.to_csv("evaluation/results_per_question.csv", index=False)
+    summary.round(3).to_csv(os.path.join(ART, "results_summary.csv"))   # Drive copy: the app's About page reads it
     summary.round(3)
     """),
     ("md", "### 95% bootstrap confidence intervals (40 questions is small — report the uncertainty)"),
@@ -692,7 +693,7 @@ write(P("evaluation", "06_evaluate_base_vs_lora.ipynb"), [
             P, R, F = bscore(preds, refs, lang="en", model_type="distilbert-base-uncased", verbose=False)
             summary.loc["BERTScore F1", s] = F.mean().item()
         summary.loc["BERTScore F1", "Δ (LoRA − Base)"] = summary.loc["BERTScore F1", "LoRA RAG"] - summary.loc["BERTScore F1", "Base RAG"]
-        summary.round(3).to_csv("evaluation/results_summary.csv")
+        summary.round(3).to_csv("evaluation/results_summary.csv"); summary.round(3).to_csv(os.path.join(ART, "results_summary.csv"))
     except Exception as e:
         print("BERTScore skipped:", e)
     summary.round(3)
@@ -746,8 +747,7 @@ write(P("app", "07_gradio_app.ipynb"), [
     # Demo · Gradio front-end (RAG + QLoRA adapter)
     {badge('app/07_gradio_app.ipynb')}
 
-    Runs the final assistant with a public `*.gradio.live` link. Use the **Model** toggle to compare the base model
-    and the fine-tuned adapter live. Needs the index + config (notebook 04) and the adapter (notebook 05) in Drive.
+    Runs the final assistant (ClauseCheck) with a public `*.gradio.live` link. It has an **Ask** tab and an **About** tab describing the project. Open **Settings** to switch between the fine-tuned and base model live. Needs the index + config (notebook 04) and the adapter (notebook 05) in Drive.
     """),
     ("code", setup_cell(("base", "rag", "app"), use_drive=True)),
     ("code", """
@@ -755,13 +755,13 @@ write(P("app", "07_gradio_app.ipynb"), [
     from phase2_rag.retriever import HybridRetriever
     from phase2_rag.generator import LLM
     from phase2_rag.pipeline import PolicyRAG
-    from app.app import build_app
+    from app.app import build_app, launch_app
     cfg = json.load(open(os.path.join(ART, "rag_config.json")))
     adapter = os.path.join(ART, "qlora_adapter")
     rag = PolicyRAG(HybridRetriever.load(os.path.join(ART, "index"), device=ENV["device"]),
                     LLM(adapter_path=adapter if os.path.exists(adapter) else None, hf_token=ENV["hf_token"]),
                     k=cfg["k"], threshold=cfg["threshold"], mode=cfg["mode"], alpha=cfg["alpha"])
-    demo = build_app(rag)
-    demo.launch(share=True, debug=False)
+    demo = build_app(rag, results_path=os.path.join(ART, "results_summary.csv"))  # About page shows notebook 06 results
+    launch_app(demo, share=True, debug=False)
     """),
 ])
