@@ -140,6 +140,7 @@ def clean_text(text: str) -> str:
 def _strip_boilerplate(soup: BeautifulSoup) -> None:
     for tag in soup(BOILERPLATE_TAGS):
         tag.decompose()
+    total_chars = len(soup.get_text(" ", strip=True))
     for tag in list(soup.find_all(True)):
         if getattr(tag, "decomposed", False):  # already removed with its parent
             continue
@@ -147,8 +148,11 @@ def _strip_boilerplate(soup: BeautifulSoup) -> None:
         ident = " ".join([attrs.get("id", "") or ""] + list(attrs.get("class", []) or []))
         role = attrs.get("role", "")
         if (ident and BOILERPLATE_HINTS.search(ident)) or role in ("navigation", "banner", "contentinfo"):
-            # Keep elements that obviously hold the main content.
+            # Keep elements that obviously hold the main content, and big wrappers whose class only
+            # happens to contain a hint word (e.g. Steam's <div class="responsive_page_frame with_header">).
             if tag.name in ("main", "article", "body"):
+                continue
+            if len(tag.get_text(" ", strip=True)) > max(2000, 0.3 * total_chars):
                 continue
             tag.decompose()
 
@@ -207,10 +211,65 @@ def split_into_sections(container: Tag, min_chars: int = 80) -> list[dict]:
     return [{"section_id": s["section_id"], "heading": s["heading"], "text": s["text"]} for s in merged]
 
 
-def parse_html(html: str) -> list[dict]:
+# Sections that are page chrome or archived copies of the same policy (found by inspecting the snapshot).
+DROP_SECTIONS = {"apple_limited_warranty": {"View Warranty version"}}
+
+NUMBERED_HEADING = re.compile(r"^(\d+(\.\d+)*\.?|[A-Z]\.)\s+[A-Z][^.!?]{2,90}$")
+
+
+def _join_wrapped_lines(lines: list[str]) -> list[str]:
+    """Re-join hard-wrapped lines (some pages put a <br> inside sentences): a line that does not end
+    with punctuation followed by one starting in lower case is the same sentence."""
+    out: list[str] = []
+    for line in lines:
+        if out and not re.search(r"[.!?:;)\]\"”]$", out[-1]) and re.match(r"^[a-z0-9(“\"]", line):
+            out[-1] += " " + line
+        else:
+            out.append(line)
+    return out
+
+
+def postprocess_sections(sections: list[dict], doc_id: str = "") -> list[dict]:
+    """1) Drop paragraphs already seen earlier in the same document.  Some pages (e.g. Apple's warranty)
+          embed every country/version of the text in hidden tabs, which would otherwise repeat each clause.
+       2) Pages that came out as 1-2 giant sections (no <h*> markup) are re-split on numbered heading lines
+          such as "2. Subscription Terms"."""
+    seen, out = set(), []
+    for sec in sections:
+        if sec["heading"] in DROP_SECTIONS.get(doc_id, ()):
+            continue
+        keep = []
+        for line in _join_wrapped_lines(sec["text"].split("\n")):
+            key = re.sub(r"\W+", " ", line.lower()).strip()
+            if len(key) > 40 and key in seen:
+                continue
+            seen.add(key)
+            keep.append(line)
+        text = "\n".join(keep).strip()
+        if len(text) >= 80:
+            out.append({"heading": sec["heading"], "text": text})
+    if len(out) <= 2:
+        resplit = []
+        for sec in out:
+            cur = {"heading": sec["heading"], "lines": []}
+            for line in sec["text"].split("\n"):
+                if NUMBERED_HEADING.match(line.strip()) and len(line.split()) <= 10:
+                    if cur["lines"]:
+                        resplit.append({"heading": cur["heading"], "text": "\n".join(cur["lines"])})
+                    cur = {"heading": line.strip(), "lines": []}
+                else:
+                    cur["lines"].append(line)
+            if cur["lines"]:
+                resplit.append({"heading": cur["heading"], "text": "\n".join(cur["lines"])})
+        out = [r for r in resplit if len(r["text"]) >= 80]
+    return [{"section_id": f"s{i:02d}", "heading": sec["heading"], "text": sec["text"]}
+            for i, sec in enumerate(out, 1)]
+
+
+def parse_html(html: str, doc_id: str = "") -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     _strip_boilerplate(soup)
-    return split_into_sections(_main_container(soup))
+    return postprocess_sections(split_into_sections(_main_container(soup)), doc_id)
 
 
 # ---------------------------------------------------------------------------
@@ -233,7 +292,7 @@ def scrape(sources: list[Source] = SOURCES, min_words: int = 300, verbose: bool 
     documents, failures = [], []
     for src in sources:
         try:
-            sections = parse_html(fetch(src.url))
+            sections = parse_html(fetch(src.url), src.doc_id)
             n_words = sum(len(s["text"].split()) for s in sections)
             if n_words < min_words:
                 raise RuntimeError(f"only {n_words} words extracted (page probably rendered by JavaScript)")
@@ -260,8 +319,14 @@ def load_snapshot(path: str | Path) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/snapshot/policies_snapshot.json")
+    ap.add_argument("--clean", default=None, help="re-run post-processing on an existing snapshot instead of scraping")
     args = ap.parse_args()
-    snap = scrape()
+    if args.clean:
+        snap = load_snapshot(args.clean)
+        for doc in snap["documents"]:
+            doc["sections"] = postprocess_sections(doc["sections"], doc["doc_id"])
+    else:
+        snap = scrape()
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=1, ensure_ascii=False)

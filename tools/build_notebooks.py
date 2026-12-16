@@ -85,7 +85,7 @@ write(P("phase1_transformers", "01_encoder_intent_classifier.ipynb"), [
     device = ENV["device"]
     FIG = "phase1_transformers/figures"; os.makedirs(FIG, exist_ok=True)
 
-    data = build_intent_dataset("{SNAP}")
+    data = build_intent_dataset("{SNAP}", max_per_class=600)   # cap the big Privacy class
     train_d, val_d, test_d = split(data)
     print(len(train_d), len(val_d), len(test_d), collections.Counter(LABELS[y] for _, y in data))
     for t, y in data[:3]: print(f"[{{LABELS[y]}}] {{t[:160]}}")
@@ -117,9 +117,14 @@ write(P("phase1_transformers", "01_encoder_intent_classifier.ipynb"), [
         ids = pad_batch([tok.encode(t, add_cls=True, max_len=MAX_LEN) for t, _ in batch], tok.pad_id)
         return ids, torch.tensor([y for _, y in batch])
 
+    # Refund is the smallest class -> weight classes by inverse frequency so it isn't ignored.
+    counts = torch.bincount(torch.tensor([y for _, y in train_d]), minlength=len(LABELS)).float()
+    class_w = (counts.sum() / (len(LABELS) * counts)).to(device)
+    print("class weights:", dict(zip(LABELS, class_w.cpu().numpy().round(2))))
+
     def step_loss(m, b):
         ids, y = b
-        return F.cross_entropy(m(ids), y)            # logits (B, C) vs labels (B,)
+        return F.cross_entropy(m(ids), y, weight=class_w)   # logits (B, C) vs labels (B,)
     """),
     ("code", """
     hist = train(model, train_d, val_d, collate, step_loss, epochs=12, batch_size=32, lr=5e-4, device=device)

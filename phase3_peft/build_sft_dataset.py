@@ -50,6 +50,14 @@ PATTERNS = [
      "do I have to {x}?", None),
     (re.compile(r"\bwe (?:do not|don't|will not|won't|never) ([^,.;:]{8,140})", re.I),
      "does {co} {x}?", "No"),
+    (re.compile(r"\byou (?:will not|won't|are not|shall not) be (?:entitled|eligible) (?:to|for) ([^,.;:]{4,120})", re.I),
+     "am I entitled to {x}?", "No"),
+    # "<subject> is/are not covered/available/refundable ..." -> "Is/are <subject> covered ...?"
+    (re.compile(r"^(?:the |any |all )?([A-Za-z][^,.;:]{3,80}?) (is|are) not (covered|available|refundable|eligible|permitted|"
+                r"allowed|transferable)([^.;:]{0,80})", re.I),
+     "{v} {x}?", "No"),
+    (re.compile(r"\b(?:this|the) (?:warranty|policy|agreement|terms?) does not apply to ([^,.;:]{6,120})", re.I),
+     "does the {ptype} apply to {x}?", "No"),
     (re.compile(r"\bwe (?:may|can|might) ([^,.;:]{8,140})", re.I),
      "can {co} {x}?", None),
     (re.compile(r"\bwe will ([^,.;:]{8,140})", re.I),
@@ -111,42 +119,47 @@ def make_example(chunk: dict, rng: random.Random):
     sents = [s.strip() for s in SENT_SPLIT.split(chunk["text"]) if 8 <= len(s.split()) <= 60]
     rng.shuffle(sents)
     co = chunk["company"]
-    for s in sents:
-        for pat, qtpl, hint in PATTERNS:
-            m = pat.search(s)
-            if not m:
-                continue
-            if len(m.groups()) == 2:
-                v, x = m.group(1).lower(), m.group(2)
-            else:
-                v, x = "", m.group(1)
-            x = re.split(r"\b(?:unless|if|except|provided|within|until|so long as|as long as)\b", x, flags=re.I)[0]
-            x = swap_pronouns(x, co).rstrip(" ,;:")
-            if not (3 <= len(x.split()) <= 22) or re.search(r"[\[\]{}<>|]", x):
-                continue
-            core = qtpl.format(x=x, co=co, v=v)
-            # don't name the company twice ("With Spotify, does Spotify ...")
-            lead = rng.choice(LEADS if co not in core else ["Under the {ptype}, {q}", "{Q}"])
-            q = lead.format(co=co, title=PTYPE[chunk["policy_type"]], ptype=PTYPE[chunk["policy_type"]],
-                            q=core, Q=core[:1].upper() + core[1:])
-            q = q[:1].upper() + q[1:]
-            # ---- verdict
-            rest = s[m.end():] + " " + s[: m.start()]
-            conds = conditions_of(s)
-            if hint == "No":                    # prohibition pattern ("you may not", "we do not", ...)
-                verdict = "No"
-            elif conds or COND.search(rest):
-                verdict = "Conditional"
-            else:
-                verdict = "Yes"
-            lead_txt = {"Yes": "Yes.", "No": "No.", "Conditional": "Yes, but only under certain conditions."}[verdict]
-            cid = chunk["chunk_id"]
-            answer = f"{lead_txt} According to the {chunk['title']}, \"{quote_of(s, 40)}\" [{cid}]."
-            if verdict == "Conditional" and conds:
-                answer += f" This applies {conds[0]} [{cid}]."
-            gold = {"verdict": verdict, "answer": answer, "conditions": conds if verdict != "No" else conds[:1],
-                    "citations": [{"chunk_id": cid, "quote": quote_of(s)}]}
-            return q, gold
+    ordered = [(s, p) for p in PATTERNS if p[2] == "No" for s in sents] + \
+              [(s, p) for p in PATTERNS if p[2] != "No" for s in sents]
+    for s, (pat, qtpl, hint) in ordered:
+        m = pat.search(s)
+        if not m:
+            continue
+        if len(m.groups()) == 4:   # "<subject> is not covered by ..." form
+            v, x = m.group(2).lower(), f"{m.group(1)} {m.group(3).lower()}{m.group(4)}"
+        elif len(m.groups()) == 2:
+            v, x = m.group(1).lower(), m.group(2)
+        else:
+            v, x = "", m.group(1)
+        x = re.split(r"\b(?:unless|if|except|provided|within|until|so long as|as long as)\b", x, flags=re.I)[0]
+        x = swap_pronouns(x, co).rstrip(" ,;:")
+        caps = sum(w.isupper() and len(w) > 1 for w in x.split()) / max(1, len(x.split()))
+        if (not (3 <= len(x.split()) <= 26) or re.search(r"[\[\]{}<>|()]", x) or caps > 0.3
+                or re.search(r"\b(it|them|this|that|these|those|such)$", x, re.I)):  # dangling reference
+            continue
+        core = qtpl.format(x=x, co=co, v=v, ptype=PTYPE[chunk["policy_type"]])
+        # don't name the company twice ("With Spotify, does Spotify ...")
+        lead = rng.choice(LEADS if co not in core else ["Under the {ptype}, {q}", "{Q}"])
+        q = lead.format(co=co, title=PTYPE[chunk["policy_type"]], ptype=PTYPE[chunk["policy_type"]],
+                        q=core, Q=core[:1].upper() + core[1:])
+        q = q[:1].upper() + q[1:]
+        # ---- verdict
+        rest = s[m.end():] + " " + s[: m.start()]
+        conds = conditions_of(s)
+        if hint == "No":                    # prohibition pattern ("you may not", "we do not", ...)
+            verdict = "No"
+        elif conds or COND.search(rest):
+            verdict = "Conditional"
+        else:
+            verdict = "Yes"
+        lead_txt = {"Yes": "Yes.", "No": "No.", "Conditional": "Yes, but only under certain conditions."}[verdict]
+        cid = chunk["chunk_id"]
+        answer = f"{lead_txt} According to the {chunk['title']}, \"{quote_of(s, 40)}\" [{cid}]."
+        if verdict == "Conditional" and conds:
+            answer += f" This applies {conds[0]} [{cid}]."
+        gold = {"verdict": verdict, "answer": answer, "conditions": conds if verdict != "No" else conds[:1],
+                "citations": [{"chunk_id": cid, "quote": quote_of(s)}]}
+        return q, gold
     return None
 
 
@@ -188,7 +201,12 @@ def build(snapshot, benchmark=None, n_target=640, refusal_frac=0.15, val_size=60
         if ex:
             answerable.append((c, *ex))
     n_ans = min(len(answerable), int(n_target * (1 - refusal_frac)))
-    answerable = answerable[:n_ans]
+    # Rule sentences are mostly permissions ("you may ..."); cap "Yes" so the model doesn't learn a Yes-bias.
+    yes = [a for a in answerable if a[2]["verdict"] == "Yes"]
+    other = [a for a in answerable if a[2]["verdict"] != "Yes"]
+    n_yes = min(len(yes), int(0.8 * len(other)))          # Yes <= ~45% of answerable examples
+    answerable = other[: n_ans - n_yes] + yes[:n_yes]
+    rng.shuffle(answerable)
 
     examples = []
     for c, q, gold in answerable:

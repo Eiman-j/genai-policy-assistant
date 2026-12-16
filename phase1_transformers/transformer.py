@@ -73,6 +73,12 @@ class TokenEmbedding(nn.Module):
     def __init__(self, vocab_size: int, d_model: int, max_len: int, dropout: float, pad_id: int):
         super().__init__()
         self.tok = nn.Embedding(vocab_size, d_model, padding_idx=pad_id)
+        # Init with std 1/sqrt(D): after the sqrt(D) scaling below the embeddings have unit variance, and
+        # when the table is tied to the output layer the initial logits stay ~N(0, 1).  PyTorch's default
+        # N(0, 1) init would give logits with std ~sqrt(D) and a first-epoch loss in the hundreds.
+        nn.init.normal_(self.tok.weight, mean=0.0, std=d_model ** -0.5)
+        with torch.no_grad():
+            self.tok.weight[pad_id].zero_()
         self.pos = SinusoidalPositionalEncoding(d_model, max_len)
         self.drop = nn.Dropout(dropout)
         self.scale = math.sqrt(d_model)
