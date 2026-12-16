@@ -532,16 +532,24 @@ write(P("phase3_peft", "05_qlora_finetune.ipynb"), [
     """),
     ("md", "### 4. Training configuration"),
     ("code", """
+    import dataclasses
     from transformers import Trainer, TrainingArguments
     OUT = os.path.join(ART, "qlora_run")
-    args = TrainingArguments(
+    cfg = dict(
         output_dir=OUT, num_train_epochs=2, per_device_train_batch_size=2, per_device_eval_batch_size=2,
         gradient_accumulation_steps=8,            # effective batch 16
         learning_rate=2e-4, lr_scheduler_type="cosine", warmup_ratio=0.05, weight_decay=0.0,
         fp16=True, optim="paged_adamw_8bit", gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
         logging_steps=5, eval_strategy="steps", eval_steps=10, save_strategy="no",
-        report_to="none", remove_unused_columns=False, group_by_length=True)
+        report_to="none", remove_unused_columns=False)
+    # transformers v5 renamed a few arguments; adapt so this cell works on any recent version.
+    valid = {f.name for f in dataclasses.fields(TrainingArguments)}
+    if "warmup_ratio" not in valid:        # v5: warmup_steps accepts a ratio in [0, 1)
+        cfg["warmup_steps"] = cfg.pop("warmup_ratio")
+    if "eval_strategy" not in valid:       # older versions
+        cfg["evaluation_strategy"] = cfg.pop("eval_strategy")
+    args = TrainingArguments(**{k: v for k, v in cfg.items() if k in valid})
     trainer = Trainer(model=model, args=args, train_dataset=train_tok, eval_dataset=val_tok,
                       data_collator=CompletionCollator(tok.pad_token_id))
     model.config.use_cache = False
@@ -560,7 +568,7 @@ write(P("phase3_peft", "05_qlora_finetune.ipynb"), [
     ADAPTER = os.path.join(ART, "qlora_adapter")
     model.save_pretrained(ADAPTER); tok.save_pretrained(ADAPTER)
     hp = {"base_model": BASE, "lora": LORA, "quantization": "4-bit NF4 + double quant, fp16 compute",
-          "epochs": args.num_train_epochs, "lr": args.learning_rate, "effective_batch": 16, "max_len": MAX_LEN,
+          "epochs": args.num_train_epochs, "lr": args.learning_rate, "warmup": 0.05, "effective_batch": 16, "max_len": MAX_LEN,
           "train_examples": len(train_tok), "val_examples": len(val_tok), **rep,
           "final_train_loss": tr[-1][1], "final_eval_loss": ev[-1][1]}
     json.dump(hp, open(os.path.join(ART, "qlora_hyperparams.json"), "w"), indent=1)
