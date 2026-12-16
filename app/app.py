@@ -54,11 +54,26 @@ EXAMPLES = [
     "What is Steam's refund window?",
 ]
 
+# Gradio follows the viewer's OS dark mode by adding a "dark" class, which turns text white on our cream
+# background. This script keeps the app in light mode.
+FORCE_LIGHT_JS = """
+() => {
+  const strip = () => document.querySelectorAll('.dark').forEach(el => el.classList.remove('dark'));
+  strip();
+  new MutationObserver(strip).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ['class']});
+}
+"""
+
 CSS = """
 :root, .dark { --cream:#f7f1e8; --cream-2:#efe6d8; --ink:#1d1b18; --muted:#6b645a; --line:#e4d9c8;
   --blue:#1f6bff; --blue-d:#1556d6; --card:#fffdf9; }
 html, body, gradio-app, .gradio-container, .main, .wrap, .contain { background: var(--cream) !important; }
-body { color: var(--ink); }
+body, .gradio-container, .gradio-container * { color-scheme: light; }
+.gradio-container { --body-text-color: #1d1b18; --body-text-color-subdued: #6b645a; --block-label-text-color: #6b645a;
+  --block-title-text-color: #1d1b18; --input-background-fill: #fffdf9; --block-background-fill: #fffdf9;
+  --background-fill-primary: #fffdf9; --background-fill-secondary: #f7f1e8; --border-color-primary: #e4d9c8; }
+body, .prose, .gradio-container p, .gradio-container li, .gradio-container td, .gradio-container h1,
+.gradio-container h2, .gradio-container h3, .gradio-container h4 { color: var(--ink); }
 .gradio-container { max-width: 1040px !important; margin: 0 auto !important; padding: 0 20px 40px !important;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif !important; }
 footer { display: none !important; }
@@ -102,9 +117,21 @@ footer { display: none !important; }
   font-weight:450 !important; font-size:.83rem !important; padding:6px 14px !important; box-shadow:none !important; }
 #chips button:hover { border-color:#cbbba3 !important; background:#fff !important; }
 
-/* settings */
-#settings { max-width:680px; margin:8px auto 0 !important; background:transparent !important; border:none !important; }
-#settings > button, #settings .label-wrap { color:var(--muted) !important; font-size:.85rem !important; justify-content:center; }
+/* settings: inline card under the chips */
+#settings { max-width:680px; margin:16px auto 0 !important; background:var(--card) !important; border:1px solid var(--line) !important;
+  border-radius:16px !important; padding:12px 18px !important; gap:18px !important; align-items:center !important; box-shadow:none !important; }
+#settings .block, #settings .form, #settings fieldset { background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; }
+#settings .block-title, #settings .block-info, #settings span[data-testid="block-info"], #settings label > span:first-child {
+  background:transparent !important; color:var(--muted) !important; font-size:.78rem !important; font-weight:600 !important;
+  text-transform:uppercase; letter-spacing:.06em; padding:0 !important; margin-bottom:6px !important; }
+#settings .wrap label, #settings label.selected, #settings input[type=radio] + span { color:var(--ink) !important; }
+#settings .wrap label { background:var(--cream) !important; border:1px solid var(--line) !important; border-radius:999px !important;
+  padding:6px 14px !important; box-shadow:none !important; }
+#settings .wrap label.selected { background:#e6eeff !important; border-color:#b9cdfd !important; color:var(--blue-d) !important; }
+#settings input[type=number] { background:var(--cream) !important; color:var(--ink) !important; border:1px solid var(--line) !important;
+  border-radius:8px !important; }
+#settings input[type=range] { accent-color:var(--blue); }
+#settings .min_value, #settings .max_value, #settings .tab-like-container span { color:var(--muted) !important; }
 
 /* answer card */
 .cc-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 24px; margin-top:18px;
@@ -363,7 +390,7 @@ def build_app(rag, results_path: str | None = None) -> gr.Blocks:
 
     theme = gr.themes.Soft(primary_hue="blue", neutral_hue="stone", radius_size="lg",
                            font=[gr.themes.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"])
-    blocks_kw = {} if GRADIO_6 else {"css": CSS, "theme": theme}
+    blocks_kw = {} if GRADIO_6 else {"css": CSS, "theme": theme, "js": FORCE_LIGHT_JS}
     with gr.Blocks(title="ClauseCheck · Policy Compliance Assistant", **blocks_kw) as demo:
         gr.HTML('<div id="topbar"><div class="brand"><span class="mark">§</span>ClauseCheck</div>'
                 '<span class="tag">DS-462 · Policy Compliance Assistant</span></div>')
@@ -378,10 +405,9 @@ def build_app(rag, results_path: str | None = None) -> gr.Blocks:
                     btn = gr.Button("Ask", elem_id="ask-btn", scale=1)
                 with gr.Row(elem_id="chips"):
                     chip_btns = [gr.Button(e, size="sm") for e in EXAMPLES]
-                with gr.Accordion("Settings", open=False, elem_id="settings"):
-                    with gr.Row():
-                        model_choice = gr.Radio(choices, value=choices[0], label="Model")
-                        k = gr.Slider(2, 8, value=rag.k, step=1, label="Clauses to retrieve (top-k)")
+                with gr.Row(elem_id="settings"):
+                    model_choice = gr.Radio(choices, value=choices[0], label="Model", scale=3)
+                    k = gr.Slider(2, 8, value=rag.k, step=1, label="Clauses (top-k)", scale=2)
                 answer = gr.HTML()
                 with gr.Accordion("Source clauses", open=True, visible=False, elem_classes=["cc-acc"]) as acc_src:
                     clauses = gr.HTML()
@@ -397,7 +423,7 @@ def build_app(rag, results_path: str | None = None) -> gr.Blocks:
         q.submit(ask, [q, model_choice, k], outs)
         for b, text in zip(chip_btns, EXAMPLES):
             b.click(lambda t=text: t, None, q).then(ask, [q, model_choice, k], outs)
-    demo._cc_style = {"css": CSS, "theme": theme}
+    demo._cc_style = {"css": CSS, "theme": theme, "js": FORCE_LIGHT_JS}
     return demo
 
 
