@@ -1,0 +1,29 @@
+# Core (all phases)
+torch>=2.1
+numpy
+pandas
+matplotlib
+tqdm
+
+# Data collection
+requests
+beautifulsoup4
+
+# Phase 2 - RAG
+sentence-transformers>=3.0
+faiss-cpu
+rank_bm25
+transformers>=4.45
+accelerate>=0.33
+
+# Phase 3 - QLoRA (needs a CUDA GPU, e.g. Colab T4)
+bitsandbytes>=0.43
+peft>=0.12
+datasets
+
+# Evaluation + UI
+bert-score
+gradio>=4.40
+
+# Notebook tooling (only to regenerate notebooks)
+nbformat
