@@ -7,6 +7,7 @@ import nbformat
 
 REPO = "https://github.com/Eiman-j/genai-policy-assistant"
 BRANCH = "main"
+DEV_BRANCH = "claude/project-thread-vhd2ki"
 
 
 def badge(path: str) -> str:
@@ -16,13 +17,17 @@ def badge(path: str) -> str:
 
 def setup_cell(groups: tuple, use_drive: bool = True) -> str:
     return textwrap.dedent(f'''\
-        # ▶ Run me first: get the code (on Colab) and install what this notebook needs.
+        # ▶ Run me first: get the code (on Colab) and install what this notebook needs. No edits needed.
         import os, sys, subprocess
-        REPO, BRANCH = "{REPO}.git", "{BRANCH}"
+        REPO = "{REPO}.git"
+        DEV_BRANCH = "{DEV_BRANCH}"   # used automatically until the code is merged into main
         if "google.colab" in sys.modules:
             if not os.path.exists("/content/genai-policy-assistant"):
-                subprocess.run(["git", "clone", "-q", "-b", BRANCH, REPO, "/content/genai-policy-assistant"], check=True)
+                subprocess.run(["git", "clone", "-q", REPO, "/content/genai-policy-assistant"], check=True)
             os.chdir("/content/genai-policy-assistant")
+            if not os.path.exists("colab_setup.py"):  # main doesn't have the code yet -> use the dev branch
+                subprocess.run(["git", "fetch", "-q", "origin", DEV_BRANCH], check=True)
+                subprocess.run(["git", "checkout", "-q", "-B", DEV_BRANCH, "FETCH_HEAD"], check=True)
         else:  # local Jupyter: walk up to the repo root
             while not os.path.exists("colab_setup.py"):
                 os.chdir("..")

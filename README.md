@@ -35,7 +35,7 @@ Bonus items covered: hybrid retrieval (BM25 + dense), Gradio UI, automated claim
 3. Optional: add a Hugging Face token as a Colab secret named `HF_TOKEN` (🔑 icon, turn on *Notebook access*).
    The default model is public, so this is only needed if you switch to a gated model such as Llama-3.2.
 
-The badges open the `main` branch. If you are testing another branch, change `BRANCH` in the first cell.
+The first cell needs no edits: it uses `main`, and falls back to the development branch if `main` does not have the code yet.
 
 ## Architecture
 
