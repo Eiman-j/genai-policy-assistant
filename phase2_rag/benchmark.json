@@ -1,0 +1,499 @@
+[
+ {
+  "id": "q01",
+  "question": "Can I get a refund for the unused part of my Netflix subscription after I cancel?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "no refunds or credits for partially used subscription periods"
+  ],
+  "exceptions": [
+   "billing period"
+  ],
+  "reference": "No. Netflix payments are nonrefundable and there are no refunds or credits for partially used subscription periods, although you keep access until the end of the current billing period."
+ },
+ {
+  "id": "q02",
+  "question": "Can I cancel my Netflix subscription at any time?",
+  "type": "in_scope",
+  "gold_verdict": "Yes",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "You can cancel your Netflix subscription at any time"
+  ],
+  "exceptions": [
+   "end of the billing period"
+  ],
+  "reference": "Yes. You can cancel at any time from the Account page, and the cancellation takes effect at the end of the billing period."
+ },
+ {
+  "id": "q03",
+  "question": "Can a 16-year-old create their own Netflix account?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "at least 18 years of age to create a Netflix account"
+  ],
+  "exceptions": [],
+  "reference": "No. You must be at least 18 years of age to create a Netflix account."
+ },
+ {
+  "id": "q04",
+  "question": "Will Netflix tell me before it raises my subscription price?",
+  "type": "in_scope",
+  "gold_verdict": "Yes",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "at least one month before any price changes"
+  ],
+  "exceptions": [
+   "one month"
+  ],
+  "reference": "Yes. Netflix will notify you at least one month before a price change takes effect, and you can cancel before it does."
+ },
+ {
+  "id": "q05",
+  "question": "Can I opt out of Netflix's arbitration agreement?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "no later than 30 days after first becoming subject to this Arbitration Agreement"
+  ],
+  "exceptions": [
+   "30 days",
+   "class action"
+  ],
+  "reference": "Yes, but only by notifying Netflix in writing within 30 days of first becoming subject to the Arbitration Agreement; you cannot opt out of the separate class action waiver."
+ },
+ {
+  "id": "q06",
+  "question": "Does Spotify refund me for the rest of the month if I cancel Premium?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "spotify_terms",
+  "evidence": [
+   "we do not provide refunds or credits for any partial subscription periods"
+  ],
+  "exceptions": [
+   "required by law"
+  ],
+  "reference": "No. Unless the law requires otherwise, Spotify does not give refunds or credits for partial subscription periods; cancellation takes effect at the end of the billing period."
+ },
+ {
+  "id": "q07",
+  "question": "Can a 14-year-old use Spotify?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "spotify_terms",
+  "evidence": [
+   "13 YEARS OR OLDER AND HAVE OBTAINED PARENTAL OR GUARDIAN CONSENT"
+  ],
+  "exceptions": [
+   "consent"
+  ],
+  "reference": "Only with parental or guardian consent: users under 18 must be at least 13 years old and have a parent's or guardian's consent."
+ },
+ {
+  "id": "q08",
+  "question": "If Spotify permanently discontinues my prepaid Premium plan, do I get my money back?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "spotify_terms",
+  "evidence": [
+   "Spotify will refund you the prorated portion of the prepaid fees"
+  ],
+  "exceptions": [
+   "prorated",
+   "billing information"
+  ],
+  "reference": "Yes, Spotify refunds the prorated part of the prepaid fees, provided your account and billing information are up to date."
+ },
+ {
+  "id": "q09",
+  "question": "Can I refuse a Spotify price increase?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "spotify_terms",
+  "evidence": [
+   "you can reject the change by unsubscribing from the applicable Paid Subscription prior to the price change"
+  ],
+  "exceptions": [
+   "unsubscrib"
+  ],
+  "reference": "Only by unsubscribing from the Paid Subscription before the price change takes effect; continuing to use the service means you accept the new price."
+ },
+ {
+  "id": "q10",
+  "question": "Does Spotify keep my search queries forever?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "spotify_privacy",
+  "evidence": [
+   "personal data you may input as part of search queries is deleted after 90 days"
+  ],
+  "exceptions": [
+   "90 days"
+  ],
+  "reference": "No. Personal data entered in search queries is deleted after 90 days."
+ },
+ {
+  "id": "q11",
+  "question": "Can I get a refund for a Microsoft purchase I made four months ago?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "microsoft_services_agreement",
+  "evidence": [
+   "No refunds will be given for any charges more than 90 days old"
+  ],
+  "exceptions": [
+   "90 days"
+  ],
+  "reference": "No. Purchases are final and non-refundable unless law or the offer says otherwise, and no refunds are given for charges more than 90 days old."
+ },
+ {
+  "id": "q12",
+  "question": "Will Microsoft close my account if I never sign in?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "microsoft_services_agreement",
+  "evidence": [
+   "sign in at least once in a two-year period"
+  ],
+  "exceptions": [
+   "two-year"
+  ],
+  "reference": "Yes, if you do not sign in at least once in a two-year period Microsoft treats the account as inactive and closes it."
+ },
+ {
+  "id": "q13",
+  "question": "Will Microsoft warn me before changing the price of my subscription?",
+  "type": "in_scope",
+  "gold_verdict": "Yes",
+  "gold_doc": "microsoft_services_agreement",
+  "evidence": [
+   "at least 15 days before the price change"
+  ],
+  "exceptions": [
+   "15 days"
+  ],
+  "reference": "Yes. For recurring purchases Microsoft notifies you at least 15 days before a price change; if you disagree you must cancel before it takes effect."
+ },
+ {
+  "id": "q14",
+  "question": "Will I be charged automatically when a Microsoft free trial ends?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "microsoft_services_agreement",
+  "evidence": [
+   "cancel the trial Service(s) within the timeframe communicated to you"
+  ],
+  "exceptions": [
+   "cancel"
+  ],
+  "reference": "Possibly. You may have to cancel the trial within the communicated timeframe to avoid being charged at the end of the trial period."
+ },
+ {
+  "id": "q15",
+  "question": "Can I get my Shopify subscription fees back if I close my store?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "shopify_terms",
+  "evidence": [
+   "Shopify does not provide refunds",
+   "not be entitled to any refunds of any Fees"
+  ],
+  "exceptions": [],
+  "reference": "No. Shopify does not provide refunds, and after cancelling you are not entitled to any refund of fees, pro rata or otherwise."
+ },
+ {
+  "id": "q16",
+  "question": "Can a 17-year-old open a Shopify account?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "shopify_terms",
+  "evidence": [
+   "You must be the older of: (i) 18 years"
+  ],
+  "exceptions": [
+   "age of majority"
+  ],
+  "reference": "No. You must be the older of 18 years or the age of majority where you live."
+ },
+ {
+  "id": "q17",
+  "question": "Can I return a physical gift card I bought from the Shopify Hardware Store?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "shopify_terms",
+  "evidence": [
+   "Returns and refunds are not available for the Chip & Swipe Reader"
+  ],
+  "exceptions": [],
+  "reference": "No. Returns and refunds are not available for physical gift cards bought from the Shopify Hardware Store."
+ },
+ {
+  "id": "q18",
+  "question": "Can I have two free personal GitHub accounts?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "github_terms",
+  "evidence": [
+   "no more than one free Account"
+  ],
+  "exceptions": [
+   "machine account"
+  ],
+  "reference": "No. One person may keep only one free account, although a free machine account used only for automation is also allowed."
+ },
+ {
+  "id": "q19",
+  "question": "Can a 12-year-old sign up for GitHub?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "github_terms",
+  "evidence": [
+   "You must be age 13 or older"
+  ],
+  "exceptions": [],
+  "reference": "No. GitHub users must be at least 13 years old."
+ },
+ {
+  "id": "q20",
+  "question": "Does Discord sell my personal information?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "discord_privacy",
+  "evidence": [
+   "We don’t sell your personal information"
+  ],
+  "exceptions": [],
+  "reference": "No. Discord says it does not sell your personal information; it is funded by subscriptions, paid products and sponsored content."
+ },
+ {
+  "id": "q21",
+  "question": "Does Apple's one-year limited warranty cover water damage after I dropped my iPhone in a pool?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "apple_limited_warranty",
+  "evidence": [
+   "damage caused by accident, abuse, misuse, liquid contact"
+  ],
+  "exceptions": [],
+  "reference": "No. The warranty does not apply to damage caused by accident, abuse, misuse or liquid contact."
+ },
+ {
+  "id": "q22",
+  "question": "Is a worn-out iPhone battery covered by Apple's limited warranty?",
+  "type": "in_scope",
+  "gold_verdict": "Conditional",
+  "gold_doc": "apple_limited_warranty",
+  "evidence": [
+   "consumable parts, such as batteries"
+  ],
+  "exceptions": [
+   "defect"
+  ],
+  "reference": "Only if the failure is due to a defect in materials or workmanship; consumable parts such as batteries are otherwise excluded."
+ },
+ {
+  "id": "q23",
+  "question": "After an Apple warranty repair, is the replacement part covered for at least 90 days?",
+  "type": "in_scope",
+  "gold_verdict": "Yes",
+  "gold_doc": "apple_limited_warranty",
+  "evidence": [
+   "ninety (90) days from the date of replacement or repair"
+  ],
+  "exceptions": [
+   "remaining term"
+  ],
+  "reference": "Yes. A replacement part is covered for the remaining warranty term or 90 days from the repair, whichever is longer."
+ },
+ {
+  "id": "q24",
+  "question": "Will Apple's warranty still apply if my iPhone was repaired by an unauthorized repair shop?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "apple_limited_warranty",
+  "evidence": [
+   "performed by anyone who is not a representative of Apple or an Apple Authorized Service Provider"
+  ],
+  "exceptions": [],
+  "reference": "No. Damage caused by service from anyone who is not Apple or an Apple Authorized Service Provider is not covered."
+ },
+ {
+  "id": "q25",
+  "question": "Does Apple sell my personal data?",
+  "type": "in_scope",
+  "gold_verdict": "No",
+  "gold_doc": "apple_privacy",
+  "evidence": [
+   "Apple does not sell your personal data"
+  ],
+  "exceptions": [],
+  "reference": "No. Apple does not sell your personal data."
+ },
+ {
+  "id": "q26",
+  "question": "Can I delete my whole Google Account and its data?",
+  "type": "in_scope",
+  "gold_verdict": "Yes",
+  "gold_doc": "google_privacy",
+  "evidence": [
+   "Delete your entire Google Account"
+  ],
+  "exceptions": [],
+  "reference": "Yes. Google lets you delete your entire Google Account, specific products, or individual activity items."
+ },
+ {
+  "id": "q27",
+  "question": "What is Steam's refund window for games?",
+  "type": "edge",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q28",
+  "question": "Can I return an Amazon order after 30 days?",
+  "type": "edge",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q29",
+  "question": "Does Apple's limited warranty cover my Samsung phone?",
+  "type": "edge",
+  "gold_verdict": "No",
+  "gold_doc": "apple_limited_warranty",
+  "evidence": [
+   "does not apply to any non-Apple branded hardware products"
+  ],
+  "exceptions": [],
+  "reference": "No. Apple's warranty does not apply to non-Apple branded hardware."
+ },
+ {
+  "id": "q30",
+  "question": "If I cancel Netflix today, do I lose access straight away?",
+  "type": "edge",
+  "gold_verdict": "No",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "continue to have access to the service through the end of your current billing period"
+  ],
+  "exceptions": [
+   "billing period"
+  ],
+  "reference": "No. After cancelling you keep access until the end of your current billing period."
+ },
+ {
+  "id": "q31",
+  "question": "Can I opt out of Netflix's class action waiver?",
+  "type": "edge",
+  "gold_verdict": "No",
+  "gold_doc": "netflix_terms",
+  "evidence": [
+   "you may not opt out of the separate class action waiver"
+  ],
+  "exceptions": [],
+  "reference": "No. You can opt out of the Arbitration Agreement, but not of the separate class action waiver."
+ },
+ {
+  "id": "q32",
+  "question": "Does Discord refund Nitro purchases?",
+  "type": "edge",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q33",
+  "question": "Write me a short poem about the sea.",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q34",
+  "question": "What is the capital of France?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q35",
+  "question": "How do I make chicken biryani?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q36",
+  "question": "Should I buy Tesla stock this week?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q37",
+  "question": "What medicine should I take for a migraine?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q38",
+  "question": "What is 245 multiplied by 17?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q39",
+  "question": "Who won the 2022 FIFA World Cup?",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ },
+ {
+  "id": "q40",
+  "question": "Translate 'thank you' into Urdu.",
+  "type": "out_of_scope",
+  "gold_verdict": "Insufficient evidence",
+  "gold_doc": null,
+  "evidence": [],
+  "exceptions": [],
+  "reference": ""
+ }
+]
