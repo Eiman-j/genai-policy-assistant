@@ -18,6 +18,9 @@ Pipeline (fully reproducible, no external LLM needed):
 Output: phase3_peft/data/sft_train.jsonl, sft_val.jsonl  (chat "messages" format) and
         sft_val_review.csv - the validation split for MANUAL verification (see README).
 
+NOTE: the committed sft_val.jsonl has been checked and corrected by hand (log in sft_val_review.csv).
+Re-running this script overwrites those fixes; only do so if you intend to redo the manual review.
+
 Usage: python -m phase3_peft.build_sft_dataset --snapshot data/snapshot/policies_snapshot.json
 """
 from __future__ import annotations
