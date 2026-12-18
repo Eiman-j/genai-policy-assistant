@@ -117,21 +117,26 @@ footer { display: none !important; }
   font-weight:450 !important; font-size:.83rem !important; padding:6px 14px !important; box-shadow:none !important; }
 #chips button:hover { border-color:#cbbba3 !important; background:#fff !important; }
 
-/* settings: inline card under the chips */
-#settings { max-width:680px; margin:16px auto 0 !important; background:var(--card) !important; border:1px solid var(--line) !important;
-  border-radius:16px !important; padding:12px 18px !important; gap:18px !important; align-items:center !important; box-shadow:none !important; }
-#settings .block, #settings .form, #settings fieldset { background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; }
-#settings .block-title, #settings .block-info, #settings span[data-testid="block-info"], #settings label > span:first-child {
-  background:transparent !important; color:var(--muted) !important; font-size:.78rem !important; font-weight:600 !important;
-  text-transform:uppercase; letter-spacing:.06em; padding:0 !important; margin-bottom:6px !important; }
-#settings .wrap label, #settings label.selected, #settings input[type=radio] + span { color:var(--ink) !important; }
-#settings .wrap label { background:var(--cream) !important; border:1px solid var(--line) !important; border-radius:999px !important;
-  padding:6px 14px !important; box-shadow:none !important; }
-#settings .wrap label.selected { background:#e6eeff !important; border-color:#b9cdfd !important; color:var(--blue-d) !important; }
-#settings input[type=number] { background:var(--cream) !important; color:var(--ink) !important; border:1px solid var(--line) !important;
-  border-radius:8px !important; }
+/* settings: one plain box, plain labels, no pills */
+#settings { max-width:680px; margin:18px auto 0 !important; background:#fff !important; border:1px solid var(--line) !important;
+  border-radius:12px !important; padding:14px 18px !important; gap:28px !important; align-items:flex-start !important;
+  box-shadow:none !important; flex-wrap:nowrap !important; }
+#settings > *, #settings .block, #settings .form, #settings fieldset, #settings .wrap, #settings .container {
+  background:transparent !important; border:none !important; box-shadow:none !important; padding:0 !important; }
+#settings [data-testid="block-info"], #settings .block-title, #settings .block-info, #settings .block-label {
+  display:block !important; background:none !important; border:none !important; box-shadow:none !important; padding:0 !important;
+  margin:0 0 8px !important; color:var(--ink) !important; font-size:.85rem !important; font-weight:600 !important;
+  text-transform:none !important; letter-spacing:0 !important; }
+#settings .wrap label { background:none !important; border:none !important; box-shadow:none !important; padding:0 16px 0 0 !important;
+  color:var(--ink) !important; font-weight:400 !important; }
+#settings .wrap label.selected { background:none !important; color:var(--ink) !important; }
+#settings input[type=radio] { accent-color:var(--blue); border:1.5px solid #b8ad9c !important; background-color:#fff !important; }
+#settings input[type=radio]:checked { background-color:var(--blue) !important; border-color:var(--blue) !important; }
 #settings input[type=range] { accent-color:var(--blue); }
-#settings .min_value, #settings .max_value, #settings .tab-like-container span { color:var(--muted) !important; }
+#settings input[type=number] { background:#fff !important; color:var(--ink) !important; border:1px solid var(--line) !important;
+  border-radius:6px !important; width:52px !important; box-shadow:none !important; }
+#settings button.reset-button, #settings button[aria-label*="eset"] { display:none !important; }
+#settings .min_value, #settings .max_value { color:var(--muted) !important; }
 
 /* answer card */
 .cc-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 24px; margin-top:18px;
