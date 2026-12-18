@@ -8,7 +8,7 @@ output and exact clause citations. It is built in three phases, as the handout r
 |---|---|---|
 | 1 · Foundations | Encoder-only, decoder-only and encoder-decoder Transformers written from scratch in PyTorch | `phase1_transformers/` |
 | 2 · Knowledge grounding | Hybrid BM25 + dense RAG, section-aware chunks, `[chunk_id]` citations, similarity-threshold refusal, claim-level citation checks | `phase2_rag/` |
-| 3 · Model adaptation | QLoRA fine-tuning of Qwen2.5-1.5B-Instruct on 418 cited-JSON examples | `phase3_peft/` |
+| 3 · Model adaptation | QLoRA fine-tuning of Qwen2.5-1.5B-Instruct on 414 cited-JSON examples (358 train, 56 verified val) | `phase3_peft/` |
 | Evaluation | Base RAG vs QLoRA RAG on a 40-question benchmark + root-cause error analysis | `evaluation/` |
 | Demo UI | Minimal Gradio app with a Base / LoRA toggle | `app/` |
 
@@ -142,13 +142,19 @@ Harvard NLP's *Annotated Transformer*, and Karpathy's *minGPT*. The code is our 
 | Training | 2 epochs, lr 2e-4 cosine, warm-up 5%, effective batch 16, paged AdamW 8-bit, gradient checkpointing |
 | Loss | completion-only: system/context tokens are masked to −100, so only the JSON answer is learned |
 
-**Dataset (`build_sft_dataset.py`).** 418 examples (358 train, 60 validation), about a quarter of them refusals. "Yes" examples are capped at ~45% of the answerable ones so the model doesn't learn a Yes-bias. The script finds rule sentences
+**Dataset (`build_sft_dataset.py`).** 414 examples (358 train, 56 manually verified validation), about a quarter of them refusals. "Yes" examples are capped at ~45% of the answerable ones so the model doesn't learn a Yes-bias. The script finds rule sentences
 in the corpus ("you may…", "you cannot…", "we do not…", "…non-refundable"). It turns each one into a question
 that names the company, derives the verdict from negation and condition cues, and writes a cited answer with a
 verbatim quote. The gold clause is shuffled in among 2–4 distractor clauses, as in real retrieval. Refusal
 examples pair questions with other companies' clauses or with off-topic questions. Sections used by the
-benchmark are excluded, so there is no test leakage. **Manual check:** `phase3_peft/data/sft_val_review.csv`
-holds the 60 validation examples. Mark each as correct or incorrect before reporting, as the handout requires.
+benchmark are excluded, so there is no test leakage.
+
+**Manual check of the validation split.** All 60 generated validation examples were read by hand against their
+clauses. 34 were correct as generated, 22 were fixed (garbled or vague questions, a wrong verdict, truncated
+conditions, a spliced quote) and 4 were dropped (two vague, one duplicate, one garbled), leaving **56** verified
+examples: Yes 17, No 12, Conditional 11, Insufficient evidence 16. Every quote was re-checked to be verbatim from
+its clause. The per-example log, with the reason for each fix or drop, is `phase3_peft/data/sft_val_review.csv`.
+Note: re-running `build_sft_dataset.py` regenerates both splits and overwrites these manual fixes.
 
 ## Evaluation (Track 2 metrics)
 
